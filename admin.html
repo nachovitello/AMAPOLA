@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Amapola — Panel Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:  #faf7f2;
+      --blush:  #e8d5c4;
+      --rose:   #c4826a;
+      --deep:   #2a1f1a;
+      --muted:  #8a7060;
+      --white:  #ffffff;
+      --danger: #c0392b;
+      --shadow: rgba(42,31,26,.10);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--deep);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--deep); padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem; font-weight: 300; letter-spacing: .12em;
+      color: var(--cream); text-decoration: none;
+    }
+    .logo span { color: var(--rose); font-style: italic; }
+    .header-tag {
+      font-size: .72rem; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .view-link {
+      font-size: .8rem; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--blush); text-decoration: none;
+      border: 1px solid rgba(232,213,196,.3); padding: .4rem .9rem; border-radius: 2px;
+      transition: background .2s;
+    }
+    .view-link:hover { background: rgba(232,213,196,.1); }
+
+    /* ── LAYOUT ── */
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 2rem;
+      max-width: 1200px; margin: 0 auto;
+      padding: 2.5rem 2rem;
+    }
+
+    @media (max-width: 860px) {
+      .admin-layout { grid-template-columns: 1fr; }
+    }
+
+    /* ── PANEL FORM ── */
+    .panel {
+      background: var(--white);
+      border-radius: 4px;
+      box-shadow: 0 2px 16px var(--shadow);
+      padding: 2rem;
+      height: fit-content;
+      position: sticky; top: 1.5rem;
+    }
+    .panel-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem; font-weight: 300;
+      margin-bottom: 1.5rem; padding-bottom: 1rem;
+      border-bottom: 1px solid var(--blush);
+    }
+
+    label {
+      display: block;
+      font-size: .75rem; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: .35rem; margin-top: 1rem;
+    }
+    label:first-of-type { margin-top: 0; }
+
+    input[type=text], input[type=number], select, textarea {
+      width: 100%; padding: .65rem .9rem;
+      border: 1px solid var(--blush); border-radius: 2px;
+      font-family: 'DM Sans', sans-serif; font-size: .9rem;
+      color: var(--deep); background: var(--cream);
+      outline: none; transition: border-color .2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--rose); }
+    textarea { resize: vertical; min-height: 70px; }
+
+    .img-preview {
+      width: 100%; aspect-ratio: 3/2; margin-top: .5rem;
+      border: 1px dashed var(--blush); border-radius: 2px;
+      object-fit: cover; background: var(--cream);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: .85rem; overflow: hidden;
+    }
+    .img-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+    .btn-row { display: flex; gap: .7rem; margin-top: 1.5rem; }
+    .btn-primary {
+      flex: 1; padding: .75rem; background: var(--deep); color: var(--white);
+      border: none; border-radius: 2px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .8rem; letter-spacing: .1em; text-transform: uppercase;
+      transition: background .2s;
+    }
+    .btn-primary:hover { background: var(--rose); }
+    .btn-secondary {
+      padding: .75rem 1rem; background: none;
+      border: 1px solid var(--blush); border-radius: 2px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .8rem; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--muted); transition: all .2s;
+    }
+    .btn-secondary:hover { border-color: var(--muted); color: var(--deep); }
+
+    .form-hint {
+      font-size: .75rem; color: var(--muted); margin-top: .3rem;
+    }
+
+    /* ── LISTA PRODUCTOS ── */
+    .list-section { min-width: 0; }
+    .list-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .list-header h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem; font-weight: 300;
+    }
+    .count-badge {
+      background: var(--blush); color: var(--muted);
+      font-size: .75rem; padding: .2rem .6rem; border-radius: 99px;
+    }
+
+    .search-bar {
+      width: 100%; padding: .6rem .9rem; margin-bottom: 1.2rem;
+      border: 1px solid var(--blush); border-radius: 2px;
+      font-family: 'DM Sans', sans-serif; font-size: .9rem;
+      background: var(--white); outline: none; transition: border-color .2s;
+    }
+    .search-bar:focus { border-color: var(--rose); }
+
+    .product-table {
+      width: 100%; border-collapse: collapse;
+      background: var(--white); border-radius: 4px;
+      box-shadow: 0 2px 16px var(--shadow);
+      overflow: hidden;
+    }
+    .product-table thead {
+      background: var(--deep); color: var(--cream);
+    }
+    .product-table th {
+      padding: .8rem 1rem; text-align: left;
+      font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
+      font-weight: 400;
+    }
+    .product-table td {
+      padding: .8rem 1rem; border-bottom: 1px solid var(--blush);
+      font-size: .88rem; vertical-align: middle;
+    }
+    .product-table tr:last-child td { border-bottom: none; }
+    .product-table tr:hover td { background: #fdf9f5; }
+
+    .prod-thumb {
+      width: 44px; height: 52px; border-radius: 2px;
+      overflow: hidden; background: var(--blush);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+    .prod-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .cat-pill {
+      background: var(--blush); color: var(--muted);
+      font-size: .7rem; padding: .15rem .5rem; border-radius: 99px;
+    }
+
+    .action-btn {
+      background: none; border: none; cursor: pointer;
+      font-size: .75rem; letter-spacing: .06em; text-transform: uppercase;
+      padding: .3rem .6rem; border-radius: 2px; transition: all .15s;
+    }
+    .edit-btn   { color: var(--deep); }
+    .edit-btn:hover   { background: var(--blush); }
+    .delete-btn { color: var(--danger); }
+    .delete-btn:hover { background: #fdecea; }
+
+    .empty-list {
+      background: var(--white); border-radius: 4px;
+      box-shadow: 0 2px 16px var(--shadow);
+      padding: 4rem; text-align: center; color: var(--muted);
+    }
+    .empty-list-icon { font-size: 2.5rem; margin-bottom: .8rem; }
+    .empty-list p { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%;
+      transform: translateX(-50%) translateY(30px);
+      background: var(--deep); color: var(--white);
+      padding: .7rem 1.5rem; border-radius: 2px;
+      font-size: .85rem; opacity: 0; pointer-events: none;
+      transition: opacity .3s, transform .3s; z-index: 300;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── LOGIN ── */
+    .login-screen {
+      position: fixed; inset: 0; z-index: 999;
+      background: var(--cream);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .login-screen.hidden { display: none; }
+    .login-box {
+      background: var(--white); border-radius: 4px;
+      box-shadow: 0 4px 32px var(--shadow);
+      padding: 3rem 2.5rem; width: 100%; max-width: 360px;
+      text-align: center;
+    }
+    .login-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem; font-weight: 300; letter-spacing: .12em;
+      color: var(--deep); margin-bottom: .3rem;
+    }
+    .login-logo span { color: var(--rose); font-style: italic; }
+    .login-sub {
+      font-size: .75rem; letter-spacing: .15em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 2rem;
+    }
+    .login-box input {
+      width: 100%; padding: .75rem 1rem; margin-bottom: .8rem;
+      border: 1px solid var(--blush); border-radius: 2px;
+      font-family: 'DM Sans', sans-serif; font-size: .95rem;
+      background: var(--cream); outline: none;
+      text-align: center; letter-spacing: .1em;
+      transition: border-color .2s;
+    }
+    .login-box input:focus { border-color: var(--rose); }
+    .login-btn {
+      width: 100%; padding: .8rem;
+      background: var(--deep); color: var(--white);
+      border: none; border-radius: 2px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .8rem; letter-spacing: .12em; text-transform: uppercase;
+      transition: background .2s;
+    }
+    .login-btn:hover { background: var(--rose); }
+    .login-error {
+      color: var(--danger); font-size: .8rem;
+      margin-top: .7rem; min-height: 1.1em;
+    }
+
+    /* ── CONFIRM MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(42,31,26,.4);
+      z-index: 200; display: none; align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--white); border-radius: 4px;
+      padding: 2rem; max-width: 340px; width: 90%;
+      box-shadow: 0 8px 40px rgba(42,31,26,.2);
+    }
+    .modal h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin-bottom: .6rem; }
+    .modal p { font-size: .9rem; color: var(--muted); margin-bottom: 1.4rem; }
+    .modal-actions { display: flex; gap: .6rem; justify-content: flex-end; }
+    .modal-cancel {
+      background: none; border: 1px solid var(--blush); padding: .55rem 1.1rem;
+      border-radius: 2px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+      font-size: .82rem; color: var(--muted);
+    }
+    .modal-confirm {
+      background: var(--danger); color: var(--white);
+      border: none; padding: .55rem 1.1rem; border-radius: 2px;
+      cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: .82rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo"><span>A</span>mapola</div>
+    <p class="login-sub">Panel de administración</p>
+    <input type="password" id="loginInput" placeholder="Contraseña" autocomplete="current-password"/>
+    <button class="login-btn" id="loginBtn">Ingresar</button>
+    <p class="login-error" id="loginError"></p>
+  </div>
+</div>
+
+<header>
+  <div style="display:flex;align-items:center;gap:1rem">
+    <a class="logo" href="index.html"><span>A</span>mapola</a>
+    <span class="header-tag">Panel Admin</span>
+  </div>
+  <a class="view-link" href="index.html" target="_blank">Ver tienda →</a>
+</header>
+
+<div class="admin-layout">
+
+  <!-- FORMULARIO -->
+  <aside class="panel">
+    <h2 class="panel-title" id="formTitle">Nuevo producto</h2>
+
+    <label>Nombre del producto *</label>
+    <input type="text" id="fName" placeholder="Ej: Zapatilla Blanca Urban"/>
+
+    <label>Precio (ARS) *</label>
+    <input type="number" id="fPrice" placeholder="25000" min="0"/>
+
+    <label>Categoría</label>
+    <input type="text" id="fCategory" placeholder="Zapatillas / Remeras / Pantalones…"/>
+
+    <label>Talles disponibles</label>
+    <input type="text" id="fSizes" placeholder="36, 37, 38, S, M, L"/>
+    <p class="form-hint">Separados por coma</p>
+
+    <label>Descripción (opcional)</label>
+    <textarea id="fDesc" placeholder="Breve descripción del producto…"></textarea>
+
+    <label>URL de imagen (opcional)</label>
+    <input type="text" id="fImage" placeholder="https://…"/>
+    <p class="form-hint">Pegá un link directo a la imagen</p>
+    <div class="img-preview" id="imgPreview">Vista previa</div>
+
+    <label style="display:flex;align-items:center;gap:.5rem;flex-direction:row;text-transform:none;letter-spacing:0;margin-top:1rem;cursor:pointer">
+      <input type="checkbox" id="fFeatured" style="width:auto;margin:0"/>
+      <span style="font-size:.85rem;color:var(--deep)">Marcar como <strong>destacado</strong> (máx. 5)</span>
+    </label>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="saveBtn">Guardar producto</button>
+      <button class="btn-secondary" id="cancelBtn" style="display:none">Cancelar</button>
+    </div>
+  </aside>
+
+  <!-- LISTADO -->
+  <section class="list-section">
+    <div class="list-header">
+      <h2>Productos <span class="count-badge" id="countBadge">0</span></h2>
+    </div>
+    <input class="search-bar" id="searchBar" type="text" placeholder="Buscar producto…"/>
+    <div id="tableWrap"></div>
+  </section>
+
+</div>
+
+<!-- MODAL CONFIRMAR BORRAR -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>Eliminar producto</h3>
+    <p>¿Seguro que querés eliminar este producto? Esta acción no se puede deshacer.</p>
+    <div class="modal-actions">
+      <button class="modal-cancel" id="modalCancel">Cancelar</button>
+      <button class="modal-confirm" id="modalConfirm">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── CONTRASEÑA ── cambiala por la que quieras ──
+  const ADMIN_PASSWORD = 'amapola2024';
+  const SESSION_KEY    = 'amapola_auth';
+
+  function checkAuth() {
+    if (sessionStorage.getItem(SESSION_KEY) === 'ok') {
+      document.getElementById('loginScreen').classList.add('hidden');
+    }
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', tryLogin);
+  document.getElementById('loginInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') tryLogin();
+  });
+
+  function tryLogin() {
+    const val = document.getElementById('loginInput').value;
+    if (val === ADMIN_PASSWORD) {
+      sessionStorage.setItem(SESSION_KEY, 'ok');
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('loginError').textContent = '';
+    } else {
+      document.getElementById('loginError').textContent = 'Contraseña incorrecta';
+      document.getElementById('loginInput').value = '';
+      document.getElementById('loginInput').focus();
+    }
+  }
+
+  checkAuth();
+
+  // ── ESTADO ──
+  let products  = JSON.parse(localStorage.getItem('amapola_products') || '[]');
+  let editingId = null;
+  let deleteId  = null;
+  let searchQ   = '';
+
+  function save() {
+    localStorage.setItem('amapola_products', JSON.stringify(products));
+  }
+
+  function genId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  // ── FORM ──
+  document.getElementById('fImage').addEventListener('input', updatePreview);
+
+  function updatePreview() {
+    const url = document.getElementById('fImage').value.trim();
+    const box = document.getElementById('imgPreview');
+    if (url) {
+      box.innerHTML = `<img src="${url}" alt="preview" onerror="this.parentElement.innerHTML='URL inválida'"/>`;
+    } else {
+      box.innerHTML = 'Vista previa';
+    }
+  }
+
+  function clearForm() {
+    ['fName','fPrice','fCategory','fSizes','fDesc','fImage'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('fFeatured').checked = false;
+    document.getElementById('imgPreview').innerHTML = 'Vista previa';
+    editingId = null;
+    document.getElementById('formTitle').textContent = 'Nuevo producto';
+    document.getElementById('saveBtn').textContent = 'Guardar producto';
+    document.getElementById('cancelBtn').style.display = 'none';
+  }
+
+  document.getElementById('cancelBtn').addEventListener('click', clearForm);
+
+  document.getElementById('saveBtn').addEventListener('click', () => {
+    const name  = document.getElementById('fName').value.trim();
+    const price = parseFloat(document.getElementById('fPrice').value);
+
+    if (!name)        { showToast('El nombre es obligatorio'); return; }
+    if (isNaN(price) || price < 0) { showToast('Ingresá un precio válido'); return; }
+
+    const isFeatured = document.getElementById('fFeatured').checked;
+    const featCount  = products.filter(p => p.featured && p.id !== editingId).length;
+    if (isFeatured && featCount >= 5) {
+      showToast('Ya hay 5 destacados. Quitá uno antes.');
+      return;
+    }
+
+    const product = {
+      id:       editingId || genId(),
+      name,
+      price,
+      category: document.getElementById('fCategory').value.trim(),
+      sizes:    document.getElementById('fSizes').value.trim(),
+      desc:     document.getElementById('fDesc').value.trim(),
+      image:    document.getElementById('fImage').value.trim(),
+      featured: isFeatured,
+    };
+
+    if (editingId) {
+      const idx = products.findIndex(p => p.id === editingId);
+      products[idx] = product;
+      showToast('Producto actualizado ✓');
+    } else {
+      products.push(product);
+      showToast('Producto guardado ✓');
+    }
+
+    save();
+    clearForm();
+    renderTable();
+  });
+
+  // ── EDITAR ──
+  function startEdit(id) {
+    const p = products.find(p => p.id === id);
+    if (!p) return;
+    editingId = id;
+    document.getElementById('fName').value     = p.name;
+    document.getElementById('fPrice').value    = p.price;
+    document.getElementById('fCategory').value = p.category || '';
+    document.getElementById('fSizes').value    = p.sizes    || '';
+    document.getElementById('fDesc').value     = p.desc     || '';
+    document.getElementById('fImage').value    = p.image    || '';
+    document.getElementById('fFeatured').checked = p.featured || false;
+    document.getElementById('formTitle').textContent = 'Editar producto';
+    document.getElementById('saveBtn').textContent   = 'Actualizar';
+    document.getElementById('cancelBtn').style.display = 'inline-block';
+    updatePreview();
+    document.querySelector('.panel').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ── ELIMINAR ──
+  function confirmDelete(id) {
+    deleteId = id;
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+  document.getElementById('modalCancel').addEventListener('click', () => {
+    document.getElementById('modalOverlay').classList.remove('open');
+    deleteId = null;
+  });
+  document.getElementById('modalConfirm').addEventListener('click', () => {
+    products = products.filter(p => p.id !== deleteId);
+    save();
+    renderTable();
+    showToast('Producto eliminado');
+    document.getElementById('modalOverlay').classList.remove('open');
+    deleteId = null;
+    if (editingId === deleteId) clearForm();
+  });
+
+  // ── TABLA ──
+  function renderTable() {
+    const wrap = document.getElementById('tableWrap');
+    document.getElementById('countBadge').textContent = products.length;
+
+    const filtered = products.filter(p =>
+      p.name.toLowerCase().includes(searchQ) ||
+      (p.category || '').toLowerCase().includes(searchQ)
+    );
+
+    if (!filtered.length) {
+      wrap.innerHTML = `
+        <div class="empty-list">
+          <div class="empty-list-icon">🌸</div>
+          <p>${products.length ? 'Sin resultados' : 'Aún no cargaste productos'}</p>
+        </div>`;
+      return;
+    }
+
+    wrap.innerHTML = `
+      <table class="product-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th>Talles</th>
+            <th>Precio</th>
+            <th>⭐</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered.map(p => `
+            <tr>
+              <td>
+                <div class="prod-thumb">
+                  ${p.image ? `<img src="${p.image}" alt="${p.name}"/>` : '🌸'}
+                </div>
+              </td>
+              <td><strong>${p.name}</strong>${p.desc ? `<br/><span style="color:var(--muted);font-size:.78rem">${p.desc.slice(0,50)}${p.desc.length>50?'…':''}</span>` : ''}</td>
+              <td>${p.category ? `<span class="cat-pill">${p.category}</span>` : '—'}</td>
+              <td style="font-size:.8rem;color:var(--muted)">${p.sizes || '—'}</td>
+              <td><strong>$${Number(p.price).toLocaleString('es-AR')}</strong></td>
+              <td style="text-align:center">${p.featured ? '⭐' : ''}</td>
+              <td style="white-space:nowrap">
+                <button class="action-btn edit-btn"   data-id="${p.id}">Editar</button>
+                <button class="action-btn delete-btn" data-id="${p.id}">Borrar</button>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>`;
+
+    wrap.querySelectorAll('.edit-btn').forEach(btn => {
+      btn.addEventListener('click', () => startEdit(btn.dataset.id));
+    });
+    wrap.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.addEventListener('click', () => confirmDelete(btn.dataset.id));
+    });
+  }
+
+  // ── BÚSQUEDA ──
+  document.getElementById('searchBar').addEventListener('input', e => {
+    searchQ = e.target.value.toLowerCase();
+    renderTable();
+  });
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ── INIT ──
+  renderTable();
+</script>
+</body>
+</html>

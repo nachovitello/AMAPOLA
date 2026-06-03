@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Amapola — Zapatillas & Indumentaria</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:  #0e0e0e;
+      --white:  #ffffff;
+      --gray:   #f2f2f2;
+      --mid:    #888;
+      --accent: #e8d5c4;
+      --rose:   #c4826a;
+      --shadow: rgba(0,0,0,.12);
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--white); color: var(--black); }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--black);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 70px;
+      border-bottom: 1px solid #222;
+    }
+    .logo-img { height: 58px; width: auto; border-radius: 50%; object-fit: contain; }
+
+    .nav-links { display: flex; gap: 1.8rem; list-style: none; }
+    .nav-links a {
+      color: #ccc; text-decoration: none;
+      font-size: .8rem; letter-spacing: .12em; text-transform: uppercase;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+
+    .header-right { display: flex; align-items: center; gap: 1rem; }
+
+    .search-wrap { position: relative; }
+    .search-input {
+      background: #1a1a1a; border: 1px solid #333; border-radius: 2px;
+      padding: .4rem .9rem .4rem 2rem; color: var(--white);
+      font-family: 'DM Sans', sans-serif; font-size: .82rem;
+      width: 180px; outline: none; transition: border-color .2s;
+    }
+    .search-input::placeholder { color: #555; }
+    .search-input:focus { border-color: #555; }
+    .search-icon {
+      position: absolute; left: .6rem; top: 50%; transform: translateY(-50%);
+      color: #555; pointer-events: none;
+    }
+
+    .cart-btn {
+      position: relative; background: none; border: 1px solid #333;
+      border-radius: 2px; cursor: pointer;
+      display: flex; align-items: center; gap: .5rem;
+      color: #ccc; padding: .45rem .9rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .8rem; letter-spacing: .06em; text-transform: uppercase;
+      transition: border-color .2s, color .2s;
+    }
+    .cart-btn:hover { border-color: #666; color: var(--white); }
+    .cart-badge {
+      background: var(--rose); color: var(--white);
+      border-radius: 50%; width: 18px; height: 18px;
+      font-size: .68rem; display: none;
+      align-items: center; justify-content: center;
+    }
+    .cart-badge.visible { display: flex; }
+
+    @media (max-width: 700px) {
+      .nav-links { display: none; }
+      .search-input { width: 120px; }
+    }
+
+    /* ── SLIDER ── */
+    .slider { position: relative; overflow: hidden; background: var(--black); }
+    .slides { display: flex; transition: transform .6s cubic-bezier(.4,0,.2,1); }
+    .slide {
+      min-width: 100%; height: clamp(320px, 55vw, 600px);
+      position: relative; flex-shrink: 0;
+      display: flex; align-items: flex-end;
+    }
+    .slide-bg {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center;
+      filter: brightness(.55);
+    }
+    .slide-content {
+      position: relative; z-index: 1;
+      padding: 2.5rem 3rem; color: var(--white);
+    }
+    .slide-label {
+      font-size: .75rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: .5rem;
+    }
+    .slide-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.8rem, 7vw, 5rem); line-height: .95;
+      margin-bottom: 1rem;
+    }
+    .slide-btn {
+      display: inline-block; padding: .6rem 1.6rem;
+      background: var(--white); color: var(--black);
+      font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+      text-decoration: none; border-radius: 2px;
+      transition: background .2s, color .2s;
+    }
+    .slide-btn:hover { background: var(--rose); color: var(--white); }
+
+    .slider-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,.12); border: none; cursor: pointer;
+      width: 44px; height: 44px; border-radius: 50%;
+      color: var(--white); font-size: 1.2rem; z-index: 10;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s;
+    }
+    .slider-arrow:hover { background: rgba(255,255,255,.25); }
+    .slider-arrow.prev { left: 1.2rem; }
+    .slider-arrow.next { right: 1.2rem; }
+
+    .slider-dots {
+      position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%);
+      display: flex; gap: .5rem; z-index: 10;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: rgba(255,255,255,.4); cursor: pointer;
+      border: none; transition: background .2s, transform .2s;
+    }
+    .dot.active { background: var(--white); transform: scale(1.3); }
+
+    /* ── CATEGORÍAS ── */
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem; letter-spacing: .08em;
+      margin-bottom: 1.5rem;
+    }
+
+    .categories { padding: 3.5rem 2rem; max-width: 1200px; margin: 0 auto; }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 700px) { .cat-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .cat-card {
+      position: relative; border-radius: 3px; overflow: hidden;
+      aspect-ratio: 3/4; cursor: pointer;
+    }
+    .cat-card-bg {
+      width: 100%; height: 100%;
+    background-size: cover; background-position: center;
+      filter: brightness(.6);
+      transition: transform .4s, filter .4s;
+    }
+    .cat-card:hover .cat-card-bg { transform: scale(1.05); filter: brightness(.45); }
+    .cat-card-label {
+      position: absolute; bottom: 1rem; left: 1rem;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem; letter-spacing: .06em;
+      color: var(--white);
+    }
+
+    /* ── DESTACADOS ── */
+    .featured { padding: 3.5rem 2rem; background: var(--gray); }
+    .featured-inner { max-width: 1200px; margin: 0 auto; }
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .prod-card {
+      background: var(--white); border-radius: 3px;
+      overflow: hidden; box-shadow: 0 2px 12px var(--shadow);
+      transition: transform .25s, box-shadow .25s;
+      animation: fadeUp .4s ease both;
+    }
+    .prod-card:hover { transform: translateY(-5px); box-shadow: 0 8px 28px var(--shadow); }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(18px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .prod-img {
+      width: 100%; aspect-ratio: 3/4; object-fit: cover;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem; color: #aaa;
+    }
+    .prod-img img { width: 100%; height: 100%; object-fit: cover; }
+    .prod-body { padding: 1rem 1.1rem 1.3rem; }
+    .prod-cat { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--rose); }
+    .prod-name { font-size: 1rem; font-weight: 500; margin: .2rem 0 .4rem; }
+    .prod-price { font-size: .92rem; color: var(--mid); }
+
+    .prod-sizes { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .5rem; }
+    .size-chip {
+      border: 1px solid #ddd; border-radius: 2px;
+      padding: .12rem .4rem; font-size: .7rem; cursor: pointer;
+      color: #666; transition: all .15s;
+    }
+    .size-chip.selected { background: var(--black); border-color: var(--black); color: var(--white); }
+
+    .add-btn {
+      margin-top: .85rem; width: 100%;
+      background: var(--black); color: var(--white);
+      border: none; border-radius: 2px; padding: .65rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .78rem; letter-spacing: .1em; text-transform: uppercase;
+      cursor: pointer; transition: background .2s;
+    }
+    .add-btn:hover { background: var(--rose); }
+
+    .no-featured {
+      text-align: center; padding: 3rem; color: var(--mid);
+      font-size: .95rem;
+    }
+
+    /* ── CATÁLOGO COMPLETO ── */
+    .catalog-section { padding: 3.5rem 2rem; max-width: 1200px; margin: 0 auto; }
+    .filters {
+      display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.5rem;
+    }
+    .filter-btn {
+      background: none; border: 1px solid #ddd;
+      padding: .35rem 1rem; border-radius: 2px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .78rem; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--mid); transition: all .2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--black); border-color: var(--black); color: var(--white);
+    }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.2rem;
+    }
+    .empty-cat {
+      grid-column: 1/-1; text-align: center;
+      padding: 4rem 0; color: var(--mid);
+    }
+
+    /* ── INFO STRIP ── */
+    .info-strip {
+      background: var(--black); color: var(--white);
+      padding: 3rem 2rem;
+    }
+    .info-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+    }
+    .info-block { text-align: center; }
+    .info-icon { font-size: 2rem; margin-bottom: .7rem; }
+    .info-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem; letter-spacing: .1em;
+      margin-bottom: .4rem;
+    }
+    .info-text { font-size: .82rem; color: #aaa; line-height: 1.5; }
+
+    /* ── CONTACTO ── */
+    .contact-section {
+      padding: 3.5rem 2rem;
+      background: var(--gray);
+    }
+    .contact-inner { max-width: 700px; margin: 0 auto; text-align: center; }
+    .contact-inner .section-title { margin-bottom: .5rem; }
+    .contact-sub { color: var(--mid); font-size: .9rem; margin-bottom: 2rem; }
+    .contact-grid {
+      display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center;
+    }
+    .contact-item {
+      display: flex; align-items: center; gap: .6rem;
+      font-size: .9rem; color: var(--black);
+    }
+    .contact-item a { color: var(--black); text-decoration: none; }
+    .contact-item a:hover { color: var(--rose); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #070707; color: #666;
+      text-align: center; padding: 1.5rem;
+      font-size: .78rem; letter-spacing: .06em;
+    }
+    footer span { color: var(--rose); }
+
+    /* ── DRAWER ── */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.5);
+      z-index: 200; opacity: 0; pointer-events: none; transition: opacity .3s;
+    }
+    .overlay.open { opacity: 1; pointer-events: all; }
+
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: min(420px, 100vw); background: var(--white);
+      z-index: 201; transform: translateX(100%);
+      transition: transform .35s cubic-bezier(.4,0,.2,1);
+      display: flex; flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 1.4rem 1.5rem 1rem; background: var(--black); color: var(--white);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem; letter-spacing: .08em;
+    }
+    .close-btn {
+      background: none; border: none; cursor: pointer;
+      color: #aaa; font-size: 1.3rem;
+    }
+    .close-btn:hover { color: var(--white); }
+
+    .drawer-items { flex: 1; overflow-y: auto; padding: 1rem 1.5rem; }
+    .drawer-empty { text-align: center; padding: 4rem 0; color: var(--mid); font-size: .9rem; }
+
+    .cart-item {
+      display: flex; gap: 1rem; padding: 1rem 0;
+      border-bottom: 1px solid #eee; align-items: flex-start;
+    }
+    .cart-thumb {
+      width: 68px; height: 84px; border-radius: 2px; overflow: hidden;
+      background: var(--accent); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+    }
+    .cart-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .cart-info { flex: 1; }
+    .cart-name { font-weight: 500; font-size: .92rem; margin-bottom: .2rem; }
+    .cart-sub  { font-size: .75rem; color: var(--mid); }
+    .cart-price{ font-size: .88rem; margin-top: .3rem; }
+    .qty-ctrl  { display: flex; align-items: center; gap: .5rem; margin-top: .5rem; }
+    .qty-btn {
+      background: #f0f0f0; border: none; width: 24px; height: 24px;
+      border-radius: 50%; cursor: pointer; font-size: 1rem; transition: background .15s;
+    }
+    .qty-btn:hover { background: var(--rose); color: var(--white); }
+    .qty-num { font-size: .85rem; min-width: 20px; text-align: center; }
+    .remove-btn {
+      background: none; border: none; cursor: pointer;
+      color: var(--mid); font-size: .72rem; letter-spacing: .06em;
+      text-transform: uppercase; margin-top: .3rem; padding: 0;
+    }
+    .remove-btn:hover { color: #c0392b; }
+
+    .drawer-footer {
+      padding: 1.2rem 1.5rem 2rem; border-top: 1px solid #eee;
+    }
+    .total-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 1.1rem;
+    }
+    .total-label { font-size: .85rem; color: var(--mid); text-transform: uppercase; letter-spacing: .08em; }
+    .total-amount { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; }
+
+    .name-field {
+      width: 100%; padding: .65rem .9rem; margin-bottom: .8rem;
+      border: 1px solid #ddd; border-radius: 2px;
+      font-family: 'DM Sans', sans-serif; font-size: .9rem;
+      outline: none; transition: border-color .2s;
+    }
+    .name-field:focus { border-color: var(--black); }
+
+    .wa-btn {
+      width: 100%; padding: .85rem;
+      background: #25d366; color: var(--white); border: none; border-radius: 2px;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      font-size: .82rem; letter-spacing: .1em; text-transform: uppercase;
+      display: flex; align-items: center; justify-content: center; gap: .6rem;
+      transition: background .2s;
+    }
+    .wa-btn:hover { background: #1ebe5a; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(30px);
+      background: var(--black); color: var(--white);
+      padding: .65rem 1.4rem; border-radius: 2px;
+      font-size: .83rem; opacity: 0; pointer-events: none;
+      transition: opacity .3s, transform .3s; z-index: 300;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <img class="logo-img" src="./images/logo.png" alt="Amapola"/>
+  <ul class="nav-links">
+    <li><a href="#catalogo">Catálogo</a></li>
+    <li><a href="#destacados">Destacados</a></li>
+    <li><a href="#info">Envíos</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+  <div class="header-right">
+    <div class="search-wrap">
+      <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-input" id="searchInput" type="text" placeholder="Buscar…"/>
+    </div>
+    <button class="cart-btn" id="openCart">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Carrito
+      <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- ── SLIDER ── -->
+<section class="slider" id="slider">
+  <div class="slides" id="slides">
+
+    <div class="slide">
+      <div class="slide-bg" style="background-image:url('https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1400&q=80')"></div>
+      <div class="slide-content">
+        <p class="slide-label">Nueva colección</p>
+        <h2 class="slide-title">Zapatillas<br/>Deportivas</h2>
+        <a href="#catalogo" class="slide-btn">Ver colección</a>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="slide-bg" style="background-image:url('https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80')"></div>
+      <div class="slide-content">
+        <p class="slide-label">Estilo urbano</p>
+        <h2 class="slide-title">Zapatillas<br/>Urbanas</h2>
+        <a href="#catalogo" class="slide-btn">Explorar</a>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="slide-bg" style="background-image:url('./images/botin\ de\ futbol.png')"></div>
+      <div class="slide-content">
+        <p class="slide-label">Temporada</p>
+        <h2 class="slide-title">Botines</h2>
+        <a href="#catalogo" class="slide-btn">Ver más</a>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="slide-bg" style="background-image:url('./images/zapatilla-niño.jpg')"></div>
+      <div class="slide-content">
+        <p class="slide-label">Los más chiquitos</p>
+        <h2 class="slide-title">Calzado<br/>Infantil</h2>
+        <a href="#catalogo" class="slide-btn">Ver colección</a>
+      </div>
+    </div>
+
+  </div>
+  <button class="slider-arrow prev" id="prevSlide">&#8592;</button>
+  <button class="slider-arrow next" id="nextSlide">&#8594;</button>
+  <div class="slider-dots" id="sliderDots"></div>
+</section>
+
+<!-- ── CATEGORÍAS ── -->
+<section class="categories">
+  <h2 class="section-title">Categorías</h2>
+  <div class="cat-grid">
+    <div class="cat-card" onclick="filterByCategory('Zapatillas deportivas')">
+      <div class="cat-card-bg" style="background-image:url('https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80')"></div>
+      <span class="cat-card-label">Deportivas</span>
+    </div>
+    <div class="cat-card" onclick="filterByCategory('Zapatillas urbanas')">
+      <div class="cat-card-bg" style="background-image:url('https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80')"></div>
+      <span class="cat-card-label">Urbanas</span>
+    </div>
+    <div class="cat-card" onclick="filterByCategory('Botines')">
+      <div class="cat-card-bg" style="background-image:url('./images/botin\ de\ futbol.png')"></div>
+      <span class="cat-card-label">Botines</span>
+    </div>
+    <div class="cat-card" onclick="filterByCategory('Infantil')">
+      <div class="cat-card-bg" style="background-image:url('./images/zapatilla-niño.jpg')"></div>
+      <span class="cat-card-label">Infantil</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── DESTACADOS ── -->
+<section class="featured" id="destacados">
+  <div class="featured-inner">
+    <h2 class="section-title">Destacados</h2>
+    <div class="featured-grid" id="featuredGrid"></div>
+  </div>
+</section>
+
+<!-- ── CATÁLOGO COMPLETO ── -->
+<section class="catalog-section" id="catalogo">
+  <h2 class="section-title">Todos los productos</h2>
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-cat="all">Todos</button>
+  </div>
+  <div class="catalog-grid" id="catalogGrid"></div>
+</section>
+
+<!-- ── INFO STRIP ── -->
+<section class="info-strip" id="info">
+  <div class="info-inner">
+    <div class="info-block">
+      <div class="info-icon">🚚</div>
+      <h3 class="info-title">Envío gratis</h3>
+      <p class="info-text">En compras a partir de $50.000.<br/>Córdoba capital y alrededores.</p>
+    </div>
+    <div class="info-block">
+      <div class="info-icon">📍</div>
+      <h3 class="info-title">Retiro con cita</h3>
+      <p class="info-text">Coordinamos por WhatsApp.<br/>Retirás en nuestro domicilio.</p>
+    </div>
+    <div class="info-block">
+      <div class="info-icon">💳</div>
+      <h3 class="info-title">Medios de pago</h3>
+      <p class="info-text">Efectivo, transferencia,<br/>Mercado Pago y tarjetas.</p>
+    </div>
+    <div class="info-block">
+      <div class="info-icon">🔄</div>
+      <h3 class="info-title">Cambios</h3>
+      <p class="info-text">Hasta 7 días después<br/>de recibir tu pedido.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACTO ── -->
+<section class="contact-section" id="contacto">
+  <div class="contact-inner">
+    <h2 class="section-title">Contacto</h2>
+    <p class="contact-sub">Escribinos por WhatsApp o seguinos en redes para ver las últimas novedades.</p>
+    <div class="contact-grid">
+      <div class="contact-item">
+        📱 <a href="https://wa.me/5493511234567" target="_blank">WhatsApp</a>
+      </div>
+      <div class="contact-item">
+        📸 <a href="#" target="_blank">@amapola.cba</a>
+      </div>
+      <div class="contact-item">
+        📍 Córdoba, Argentina
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  © 2025 <span>Amapola</span> — Todos los derechos reservados
+</footer>
+
+<!-- ── OVERLAY + DRAWER ── -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-header">
+    <span class="drawer-title">Tu pedido</span>
+    <button class="close-btn" id="closeCart">✕</button>
+  </div>
+  <div class="drawer-items" id="drawerItems"></div>
+  <div class="drawer-footer">
+    <div class="total-row">
+      <span class="total-label">Total estimado</span>
+      <span class="total-amount" id="totalAmount">$0</span>
+    </div>
+    <input class="name-field" id="clientName" type="text" placeholder="Tu nombre (opcional)"/>
+    <button class="wa-btn" id="sendWa">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Enviar pedido por WhatsApp
+    </button>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const WA_NUMBER = '5493511234567'; // ← cambiá por el número de la clienta
+
+  // ── DATOS ──
+  let products = JSON.parse(localStorage.getItem('amapola_products') || '[]');
+  let cart     = [];
+  let searchQ  = '';
+
+  // ── SLIDER ──
+  let currentSlide = 0;
+  const slidesEl = document.getElementById('slides');
+  const totalSlides = slidesEl.children.length;
+  const dotsEl = document.getElementById('sliderDots');
+
+  function buildDots() {
+    dotsEl.innerHTML = '';
+    for (let i = 0; i < totalSlides; i++) {
+      const d = document.createElement('button');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.addEventListener('click', () => goToSlide(i));
+      dotsEl.appendChild(d);
+    }
+  }
+
+  function goToSlide(n) {
+    currentSlide = (n + totalSlides) % totalSlides;
+    slidesEl.style.transform = `translateX(-${currentSlide * 100}%)`;
+    dotsEl.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+  }
+
+  document.getElementById('prevSlide').addEventListener('click', () => goToSlide(currentSlide - 1));
+  document.getElementById('nextSlide').addEventListener('click', () => goToSlide(currentSlide + 1));
+  setInterval(() => goToSlide(currentSlide + 1), 5000);
+  buildDots();
+
+  // ── BÚSQUEDA ──
+  document.getElementById('searchInput').addEventListener('input', e => {
+    searchQ = e.target.value.toLowerCase();
+    renderCatalog(currentFilter);
+  });
+
+  // ── FILTROS ──
+  let currentFilter = 'all';
+
+  function renderFilters() {
+    const cats = [...new Set(products.map(p => p.category).filter(Boolean))];
+    const container = document.getElementById('filters');
+    container.innerHTML = `<button class="filter-btn active" data-cat="all">Todos</button>`;
+    cats.forEach(c => container.innerHTML += `<button class="filter-btn" data-cat="${c}">${c}</button>`);
+    container.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.cat;
+        renderCatalog(currentFilter);
+      });
+    });
+  }
+
+  function filterByCategory(cat) {
+    currentFilter = cat;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.cat === cat);
+    });
+    renderCatalog(cat);
+    document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ── RENDER CATÁLOGO ──
+  function formatPrice(p) { return '$' + Number(p).toLocaleString('es-AR'); }
+
+  function buildCard(p, idx) {
+    const sizes = p.sizes ? p.sizes.split(',').map(s => s.trim()).filter(Boolean) : [];
+    const sizeHtml = sizes.length
+      ? `<div class="prod-sizes">${sizes.map(s => `<span class="size-chip" data-size="${s}">${s}</span>`).join('')}</div>`
+      : '';
+    const imgHtml = p.image ? `<img src="${p.image}" alt="${p.name}" loading="lazy"/>` : `👟`;
+    return `
+      <article class="prod-card" style="animation-delay:${idx*55}ms" data-id="${p.id}">
+        <div class="prod-img">${imgHtml}</div>
+        <div class="prod-body">
+          <span class="prod-cat">${p.category || ''}</span>
+          <h3 class="prod-name">${p.name}</h3>
+          <p class="prod-price">${formatPrice(p.price)}</p>
+          ${sizeHtml}
+          <button class="add-btn" data-id="${p.id}">Agregar al pedido</button>
+        </div>
+      </article>`;
+  }
+
+  function bindCard(container) {
+    container.querySelectorAll('.size-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        chip.closest('.prod-sizes').querySelectorAll('.size-chip').forEach(s => s.classList.remove('selected'));
+        chip.classList.toggle('selected');
+      });
+    });
+    container.querySelectorAll('.add-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = products.find(p => p.id == btn.dataset.id);
+        const card = btn.closest('[data-id]');
+        const size = card.querySelector('.size-chip.selected')?.dataset.size || null;
+        addToCart(p, size);
+      });
+    });
+  }
+
+  function renderFeatured() {
+    const grid = document.getElementById('featuredGrid');
+    const feat = products.filter(p => p.featured).slice(0, 5);
+    if (!feat.length) {
+      grid.innerHTML = `<p class="no-featured">La clienta aún no marcó productos destacados.</p>`;
+      return;
+    }
+    grid.innerHTML = feat.map((p, i) => buildCard(p, i)).join('');
+    bindCard(grid);
+  }
+
+  function renderCatalog(filter = 'all') {
+    const grid = document.getElementById('catalogGrid');
+    let visible = filter === 'all' ? products : products.filter(p => p.category === filter);
+    if (searchQ) visible = visible.filter(p => p.name.toLowerCase().includes(searchQ));
+    if (!visible.length) {
+      grid.innerHTML = `<div class="empty-cat"><p style="color:var(--mid)">Sin resultados.</p></div>`;
+      return;
+    }
+    grid.innerHTML = visible.map((p, i) => buildCard(p, i)).join('');
+    bindCard(grid);
+  }
+
+  // ── CARRITO ──
+  function addToCart(product, size) {
+    const key = product.id + '|' + (size || '');
+    const existing = cart.find(i => i.key === key);
+    existing ? existing.qty++ : cart.push({ key, product, size, qty: 1 });
+    updateBadge(); renderDrawer();
+    showToast(`"${product.name}" agregado`);
+  }
+  function removeFromCart(key) { cart = cart.filter(i => i.key !== key); updateBadge(); renderDrawer(); }
+  function changeQty(key, delta) {
+    const item = cart.find(i => i.key === key);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) { removeFromCart(key); return; }
+    updateBadge(); renderDrawer();
+  }
+  function updateBadge() {
+    const total = cart.reduce((s, i) => s + i.qty, 0);
+    const badge = document.getElementById('cartBadge');
+    badge.textContent = total;
+    badge.classList.toggle('visible', total > 0);
+  }
+  function renderDrawer() {
+    const container = document.getElementById('drawerItems');
+    const totalEl   = document.getElementById('totalAmount');
+    if (!cart.length) {
+      container.innerHTML = `<div class="drawer-empty">Tu carrito está vacío</div>`;
+      totalEl.textContent = '$0'; return;
+    }
+    let total = 0;
+    container.innerHTML = cart.map(item => {
+      total += item.product.price * item.qty;
+      const imgHtml = item.product.image ? `<img src="${item.product.image}" alt=""/>` : `👟`;
+      return `
+        <div class="cart-item" data-key="${item.key}">
+          <div class="cart-thumb">${imgHtml}</div>
+          <div class="cart-info">
+            <p class="cart-name">${item.product.name}</p>
+            <p class="cart-sub">${item.size ? 'Talle: ' + item.size : ''}</p>
+            <p class="cart-price">${formatPrice(item.product.price * item.qty)}</p>
+            <div class="qty-ctrl">
+              <button class="qty-btn" data-key="${item.key}" data-delta="-1">−</button>
+              <span class="qty-num">${item.qty}</span>
+              <button class="qty-btn" data-key="${item.key}" data-delta="1">+</button>
+            </div>
+            <button class="remove-btn" data-key="${item.key}">Quitar</button>
+          </div>
+        </div>`;
+    }).join('');
+    totalEl.textContent = formatPrice(total);
+    container.querySelectorAll('.qty-btn').forEach(btn =>
+      btn.addEventListener('click', () => changeQty(btn.dataset.key, Number(btn.dataset.delta))));
+    container.querySelectorAll('.remove-btn').forEach(btn =>
+      btn.addEventListener('click', () => removeFromCart(btn.dataset.key)));
+  }
+
+  // ── WHATSAPP ──
+  document.getElementById('sendWa').addEventListener('click', () => {
+    if (!cart.length) return;
+    const name = document.getElementById('clientName').value.trim();
+    let msg = name ? `Hola! Soy *${name}* y quiero hacer el siguiente pedido:\n\n` : `Hola! Quiero hacer el siguiente pedido:\n\n`;
+    cart.forEach(item => {
+      msg += `• ${item.product.name}`;
+      if (item.size) msg += ` — Talle: ${item.size}`;
+      msg += ` x${item.qty} — ${formatPrice(item.product.price * item.qty)}\n`;
+    });
+    const total = cart.reduce((s, i) => s + i.product.price * i.qty, 0);
+    msg += `\n*Total: ${formatPrice(total)}*`;
+    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+  });
+
+  // ── DRAWER TOGGLE ──
+  document.getElementById('openCart').addEventListener('click', () => {
+    document.getElementById('drawer').classList.add('open');
+    document.getElementById('overlay').classList.add('open');
+  });
+  function closeCartFn() {
+    document.getElementById('drawer').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+  }
+  document.getElementById('closeCart').addEventListener('click', closeCartFn);
+  document.getElementById('overlay').addEventListener('click', closeCartFn);
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ── CROSS-TAB SYNC ──
+  window.addEventListener('storage', e => {
+    if (e.key === 'amapola_products') {
+      products = JSON.parse(e.newValue || '[]');
+      renderFilters(); renderFeatured(); renderCatalog(currentFilter);
+    }
+  });
+
+  // ── INIT ──
+  renderFilters();
+  renderFeatured();
+  renderCatalog();
+</script>
+</body>
+</html>
