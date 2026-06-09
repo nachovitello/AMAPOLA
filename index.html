@@ -38,6 +38,8 @@
       transition: color .2s;
     }
     .nav-links a:hover { color: var(--white); }
+    .nav-links a.nav-liq { color: #e74c3c; }
+    .nav-links a.nav-liq:hover { color: #ff6b6b; }
 
     .header-right { display: flex; align-items: center; gap: 1rem; }
 
@@ -157,7 +159,7 @@
     }
     .cat-card-bg {
       width: 100%; height: 100%;
-    background-size: cover; background-position: center;
+      background-size: cover; background-position: center;
       filter: brightness(.6);
       transition: transform .4s, filter .4s;
     }
@@ -178,6 +180,7 @@
       gap: 1.2rem;
     }
 
+    /* ── PRODUCTO CARD ── */
     .prod-card {
       background: var(--white); border-radius: 3px;
       overflow: hidden; box-shadow: 0 2px 12px var(--shadow);
@@ -223,6 +226,29 @@
     .no-featured {
       text-align: center; padding: 3rem; color: var(--mid);
       font-size: .95rem;
+    }
+
+    /* ── SALE / LIQUIDACIÓN ── */
+    .sale-card { position: relative; }
+    .sale-badge {
+      position: absolute; top: .6rem; left: .6rem; z-index: 1;
+      background: #e74c3c; color: #fff;
+      font-size: .62rem; font-weight: 500; letter-spacing: .12em;
+      text-transform: uppercase; padding: .2rem .55rem; border-radius: 2px;
+    }
+    .prod-price-wrap { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+    .prod-price-old { font-size: .8rem; color: #bbb; text-decoration: line-through; }
+    .prod-price-sale { color: #e74c3c; font-size: .95rem; font-weight: 500; }
+
+    /* ── LIQUIDACIÓN SECTION ── */
+    .liquidacion-section { padding: 3.5rem 2rem; background: #111; }
+    .liq-inner { max-width: 1200px; margin: 0 auto; }
+    .liquidacion-section .section-title { color: var(--white); }
+    .liq-sub { font-size: .85rem; color: #888; margin-bottom: 1.5rem; margin-top: -.8rem; }
+    .liq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.2rem;
     }
 
     /* ── CATÁLOGO COMPLETO ── */
@@ -384,6 +410,42 @@
     }
     .wa-btn:hover { background: #1ebe5a; }
 
+    /* ── FLOATING WA BUTTON ── */
+    .wa-float {
+      position: fixed; bottom: 1.8rem; right: 1.8rem; z-index: 150;
+      width: 58px; height: 58px; border-radius: 50%;
+      background: #25d366;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 18px rgba(0,0,0,.3);
+      transition: transform .2s, box-shadow .2s;
+      text-decoration: none;
+    }
+    .wa-float:hover { transform: scale(1.1); box-shadow: 0 6px 26px rgba(0,0,0,.42); }
+
+    /* ── LIGHTBOX ── */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 400;
+      background: rgba(0,0,0,.88);
+      display: none; align-items: center; justify-content: center;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw; max-height: 96vh;
+      width: auto; height: auto;
+      object-fit: contain; border-radius: 3px;
+      box-shadow: 0 8px 48px rgba(0,0,0,.6);
+      cursor: default;
+    }
+    .lightbox-close {
+      position: absolute; top: 1.2rem; right: 1.4rem;
+      background: none; border: none; color: #fff;
+      font-size: 2rem; cursor: pointer; line-height: 1;
+      opacity: .7; transition: opacity .2s;
+    }
+    .lightbox-close:hover { opacity: 1; }
+    .prod-img { cursor: zoom-in; }
+
     /* ── TOAST ── */
     .toast {
       position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(30px);
@@ -402,6 +464,7 @@
   <img class="logo-img" src="./images/logo.png" alt="Amapola"/>
   <ul class="nav-links">
     <li><a href="#catalogo">Catálogo</a></li>
+    <li><a href="#liquidacion" class="nav-liq">Liquidación</a></li>
     <li><a href="#destacados">Destacados</a></li>
     <li><a href="#info">Envíos</a></li>
     <li><a href="#contacto">Contacto</a></li>
@@ -496,6 +559,15 @@
   </div>
 </section>
 
+<!-- ── LIQUIDACIÓN ── -->
+<section class="liquidacion-section" id="liquidacion" style="display:none">
+  <div class="liq-inner">
+    <h2 class="section-title">Liquidación</h2>
+    <p class="liq-sub">Precios especiales por tiempo limitado</p>
+    <div class="liq-grid" id="liquidacionGrid"></div>
+  </div>
+</section>
+
 <!-- ── CATÁLOGO COMPLETO ── -->
 <section class="catalog-section" id="catalogo">
   <h2 class="section-title">Todos los productos</h2>
@@ -576,10 +648,24 @@
   </div>
 </aside>
 
+<!-- ── LIGHTBOX ── -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxClose">✕</button>
+  <img id="lightboxImg" src="" alt=""/>
+</div>
+
+<!-- ── BOTÓN FLOTANTE WHATSAPP ── -->
+<a class="wa-float" id="waFloat" target="_blank" aria-label="Contactar por WhatsApp">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
 <div class="toast" id="toast"></div>
 
 <script>
   const WA_NUMBER = '5493511234567'; // ← cambiá por el número de la clienta
+
+  // Asignar href al botón flotante
+  document.getElementById('waFloat').href = `https://wa.me/${WA_NUMBER}`;
 
   // ── DATOS ──
   let products = JSON.parse(localStorage.getItem('amapola_products') || '[]');
@@ -649,19 +735,36 @@
   // ── RENDER CATÁLOGO ──
   function formatPrice(p) { return '$' + Number(p).toLocaleString('es-AR'); }
 
+  function getImgSrc(p) {
+    if (p.images && p.images.length) return p.images[0];
+    return p.image || '';
+  }
+
   function buildCard(p, idx) {
     const sizes = p.sizes ? p.sizes.split(',').map(s => s.trim()).filter(Boolean) : [];
     const sizeHtml = sizes.length
       ? `<div class="prod-sizes">${sizes.map(s => `<span class="size-chip" data-size="${s}">${s}</span>`).join('')}</div>`
       : '';
-    const imgHtml = p.image ? `<img src="${p.image}" alt="${p.name}" loading="lazy"/>` : `👟`;
+    const imgSrc = getImgSrc(p);
+    const imgHtml = imgSrc ? `<img src="${imgSrc}" alt="${p.name}" loading="lazy" class="card-img-click"/>` : `👟`;
+
+    const priceHtml = (p.onSale && p.oldPrice)
+      ? `<div class="prod-price-wrap">
+           <span class="prod-price-old">${formatPrice(p.oldPrice)}</span>
+           <span class="prod-price prod-price-sale">${formatPrice(p.price)}</span>
+         </div>`
+      : `<p class="prod-price">${formatPrice(p.price)}</p>`;
+
+    const saleBadge = p.onSale ? `<div class="sale-badge">Liquidación</div>` : '';
+
     return `
-      <article class="prod-card" style="animation-delay:${idx*55}ms" data-id="${p.id}">
+      <article class="prod-card${p.onSale ? ' sale-card' : ''}" style="animation-delay:${idx*55}ms" data-id="${p.id}">
+        ${saleBadge}
         <div class="prod-img">${imgHtml}</div>
         <div class="prod-body">
           <span class="prod-cat">${p.category || ''}</span>
           <h3 class="prod-name">${p.name}</h3>
-          <p class="prod-price">${formatPrice(p.price)}</p>
+          ${priceHtml}
           ${sizeHtml}
           <button class="add-btn" data-id="${p.id}">Agregar al pedido</button>
         </div>
@@ -693,6 +796,19 @@
       return;
     }
     grid.innerHTML = feat.map((p, i) => buildCard(p, i)).join('');
+    bindCard(grid);
+  }
+
+  function renderLiquidacion() {
+    const section = document.getElementById('liquidacion');
+    const grid = document.getElementById('liquidacionGrid');
+    const saleProducts = products.filter(p => p.onSale);
+    if (!saleProducts.length) {
+      section.style.display = 'none';
+      return;
+    }
+    section.style.display = '';
+    grid.innerHTML = saleProducts.map((p, i) => buildCard(p, i)).join('');
     bindCard(grid);
   }
 
@@ -740,7 +856,8 @@
     let total = 0;
     container.innerHTML = cart.map(item => {
       total += item.product.price * item.qty;
-      const imgHtml = item.product.image ? `<img src="${item.product.image}" alt=""/>` : `👟`;
+      const imgSrc = getImgSrc(item.product);
+      const imgHtml = imgSrc ? `<img src="${imgSrc}" alt=""/>` : `👟`;
       return `
         <div class="cart-item" data-key="${item.key}">
           <div class="cart-thumb">${imgHtml}</div>
@@ -763,6 +880,31 @@
     container.querySelectorAll('.remove-btn').forEach(btn =>
       btn.addEventListener('click', () => removeFromCart(btn.dataset.key)));
   }
+
+  // ── LIGHTBOX ──
+  const lightbox    = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+
+  function openLightbox(src) {
+    lightboxImg.src = src;
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    lightboxImg.src = '';
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+  document.addEventListener('click', e => {
+    if (e.target.classList.contains('card-img-click')) {
+      openLightbox(e.target.src);
+    }
+  });
 
   // ── WHATSAPP ──
   document.getElementById('sendWa').addEventListener('click', () => {
@@ -803,13 +945,14 @@
   window.addEventListener('storage', e => {
     if (e.key === 'amapola_products') {
       products = JSON.parse(e.newValue || '[]');
-      renderFilters(); renderFeatured(); renderCatalog(currentFilter);
+      renderFilters(); renderFeatured(); renderLiquidacion(); renderCatalog(currentFilter);
     }
   });
 
   // ── INIT ──
   renderFilters();
   renderFeatured();
+  renderLiquidacion();
   renderCatalog();
 </script>
 </body>

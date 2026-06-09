@@ -96,14 +96,85 @@
     input:focus, select:focus, textarea:focus { border-color: var(--rose); }
     textarea { resize: vertical; min-height: 70px; }
 
-    .img-preview {
-      width: 100%; aspect-ratio: 3/2; margin-top: .5rem;
-      border: 1px dashed var(--blush); border-radius: 2px;
-      object-fit: cover; background: var(--cream);
-      display: flex; align-items: center; justify-content: center;
-      color: var(--muted); font-size: .85rem; overflow: hidden;
+    /* ── IMÁGENES ── */
+    .img-section-label {
+      font-size: .75rem; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: .5rem; margin-top: 1rem;
+      display: block;
     }
-    .img-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .img-upload-row {
+      display: flex; gap: .5rem; align-items: stretch;
+    }
+    .btn-upload-label {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .65rem .9rem;
+      background: var(--cream);
+      border: 1px solid var(--blush); border-radius: 2px;
+      cursor: pointer; font-size: .82rem; color: var(--muted);
+      white-space: nowrap; transition: border-color .2s, color .2s;
+      margin: 0; text-transform: none; letter-spacing: 0;
+    }
+    .btn-upload-label:hover { border-color: var(--rose); color: var(--deep); }
+
+    .img-url-wrap { display: flex; gap: .4rem; margin-top: .5rem; }
+    .img-url-wrap input { flex: 1; }
+    .btn-add-url {
+      padding: .65rem .8rem; background: none;
+      border: 1px solid var(--blush); border-radius: 2px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .78rem; color: var(--muted); white-space: nowrap;
+      transition: all .2s;
+    }
+    .btn-add-url:hover { border-color: var(--rose); color: var(--deep); }
+
+    .img-thumbs {
+      display: flex; flex-wrap: wrap; gap: .5rem;
+      margin-top: .7rem; min-height: 36px;
+    }
+    .img-thumb {
+      position: relative; width: 72px; height: 72px;
+      border-radius: 3px; overflow: hidden;
+      background: var(--blush); flex-shrink: 0;
+    }
+    .img-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .img-thumb-remove {
+      position: absolute; top: 2px; right: 2px;
+      background: rgba(0,0,0,.6); color: #fff;
+      border: none; border-radius: 50%;
+      width: 18px; height: 18px;
+      font-size: .75rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      line-height: 1; padding: 0;
+    }
+    .img-thumb-remove:hover { background: rgba(192,57,43,.9); }
+    .img-empty-hint {
+      font-size: .75rem; color: var(--muted); padding: .3rem 0;
+    }
+
+    /* ── LIQUIDACIÓN ── */
+    .sale-divider {
+      margin: 1.2rem 0 .8rem;
+      border: none; border-top: 1px dashed var(--blush);
+    }
+    .sale-check-label {
+      display: flex; align-items: center; gap: .5rem;
+      margin-top: .5rem; cursor: pointer;
+      font-size: .85rem; color: var(--deep);
+      text-transform: none; letter-spacing: 0;
+    }
+    .sale-check-label input[type=checkbox] { width: auto; margin: 0; cursor: pointer; }
+    .sale-badge-label {
+      background: #e74c3c; color: #fff;
+      font-size: .6rem; letter-spacing: .1em; text-transform: uppercase;
+      padding: .15rem .45rem; border-radius: 2px; margin-left: .3rem;
+    }
+    .sale-fields {
+      background: #fff5f5; border: 1px solid #f5c6c6;
+      border-radius: 3px; padding: .9rem; margin-top: .7rem;
+    }
+    .sale-fields label { color: #c0392b; margin-top: 0; }
+    .sale-fields input { background: #fff; border-color: #f5c6c6; }
+    .sale-fields input:focus { border-color: #e74c3c; }
 
     .btn-row { display: flex; gap: .7rem; margin-top: 1.5rem; }
     .btn-primary {
@@ -182,6 +253,12 @@
     .cat-pill {
       background: var(--blush); color: var(--muted);
       font-size: .7rem; padding: .15rem .5rem; border-radius: 99px;
+    }
+    .sale-pill {
+      background: #e74c3c; color: #fff;
+      font-size: .65rem; padding: .12rem .45rem; border-radius: 2px;
+      letter-spacing: .08em; text-transform: uppercase;
+      display: inline-block; margin-left: .35rem;
     }
 
     .action-btn {
@@ -328,15 +405,47 @@
     <label>Descripción (opcional)</label>
     <textarea id="fDesc" placeholder="Breve descripción del producto…"></textarea>
 
-    <label>URL de imagen (opcional)</label>
-    <input type="text" id="fImage" placeholder="https://…"/>
-    <p class="form-hint">Pegá un link directo a la imagen</p>
-    <div class="img-preview" id="imgPreview">Vista previa</div>
+    <!-- IMÁGENES -->
+    <span class="img-section-label">Imágenes del producto</span>
 
-    <label style="display:flex;align-items:center;gap:.5rem;flex-direction:row;text-transform:none;letter-spacing:0;margin-top:1rem;cursor:pointer">
+    <div class="img-upload-row">
+      <label class="btn-upload-label" for="fImageFiles">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Subir archivos
+      </label>
+      <input type="file" id="fImageFiles" accept="image/*" multiple style="display:none"/>
+    </div>
+
+    <div class="img-url-wrap">
+      <input type="text" id="fImageUrl" placeholder="O pegá una URL de imagen…"/>
+      <button type="button" class="btn-add-url" id="btnAddUrl">+ URL</button>
+    </div>
+    <p class="form-hint">Podés agregar varias imágenes (archivos o links)</p>
+
+    <div class="img-thumbs" id="imgThumbs">
+      <span class="img-empty-hint">Sin imágenes</span>
+    </div>
+
+    <!-- DESTACADO -->
+    <label style="display:flex;align-items:center;gap:.5rem;flex-direction:row;text-transform:none;letter-spacing:0;margin-top:1.2rem;cursor:pointer">
       <input type="checkbox" id="fFeatured" style="width:auto;margin:0"/>
       <span style="font-size:.85rem;color:var(--deep)">Marcar como <strong>destacado</strong> (máx. 5)</span>
     </label>
+
+    <!-- LIQUIDACIÓN -->
+    <hr class="sale-divider"/>
+
+    <label class="sale-check-label" for="fOnSale">
+      <input type="checkbox" id="fOnSale"/>
+      <span>Agregar a <strong>Liquidación</strong></span>
+      <span class="sale-badge-label">SALE</span>
+    </label>
+
+    <div class="sale-fields" id="saleFields" style="display:none">
+      <label>Precio anterior (ARS)</label>
+      <input type="number" id="fOldPrice" placeholder="Precio original antes del descuento" min="0"/>
+      <p class="form-hint" style="color:#c0392b">Se mostrará tachado junto al precio actual en la tienda</p>
+    </div>
 
     <div class="btn-row">
       <button class="btn-primary" id="saveBtn">Guardar producto</button>
@@ -406,6 +515,9 @@
   let deleteId  = null;
   let searchQ   = '';
 
+  // Array de imágenes actuales del formulario: [{src: string}]
+  let currentImages = [];
+
   function save() {
     localStorage.setItem('amapola_products', JSON.stringify(products));
   }
@@ -414,25 +526,90 @@
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   }
 
-  // ── FORM ──
-  document.getElementById('fImage').addEventListener('input', updatePreview);
+  // ── IMÁGENES ──
 
-  function updatePreview() {
-    const url = document.getElementById('fImage').value.trim();
-    const box = document.getElementById('imgPreview');
-    if (url) {
-      box.innerHTML = `<img src="${url}" alt="preview" onerror="this.parentElement.innerHTML='URL inválida'"/>`;
-    } else {
-      box.innerHTML = 'Vista previa';
-    }
+  // Comprime imagen a max 900px y calidad 0.82 para ahorrar espacio en localStorage
+  function compressImage(file) {
+    return new Promise(resolve => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const MAX = 900;
+          let w = img.width, h = img.height;
+          if (w > MAX) { h = Math.round(h * MAX / w); w = MAX; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
   }
 
+  function renderImageThumbs() {
+    const container = document.getElementById('imgThumbs');
+    if (!currentImages.length) {
+      container.innerHTML = '<span class="img-empty-hint">Sin imágenes</span>';
+      return;
+    }
+    container.innerHTML = currentImages.map((img, i) => `
+      <div class="img-thumb">
+        <img src="${img.src}" alt=""/>
+        <button type="button" class="img-thumb-remove" data-idx="${i}" title="Quitar">×</button>
+      </div>`).join('');
+    container.querySelectorAll('.img-thumb-remove').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentImages.splice(parseInt(btn.dataset.idx), 1);
+        renderImageThumbs();
+      });
+    });
+  }
+
+  // Subida de archivos
+  document.getElementById('fImageFiles').addEventListener('change', async e => {
+    const files = Array.from(e.target.files);
+    for (const file of files) {
+      try {
+        const src = await compressImage(file);
+        currentImages.push({ src });
+      } catch {
+        showToast('Error al procesar ' + file.name);
+      }
+    }
+    e.target.value = ''; // reset para poder volver a elegir el mismo archivo
+    renderImageThumbs();
+  });
+
+  // Agregar imagen por URL
+  document.getElementById('btnAddUrl').addEventListener('click', () => {
+    const url = document.getElementById('fImageUrl').value.trim();
+    if (!url) return;
+    currentImages.push({ src: url });
+    document.getElementById('fImageUrl').value = '';
+    renderImageThumbs();
+  });
+  document.getElementById('fImageUrl').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('btnAddUrl').click();
+  });
+
+  // ── LIQUIDACIÓN ──
+  document.getElementById('fOnSale').addEventListener('change', function () {
+    document.getElementById('saleFields').style.display = this.checked ? 'block' : 'none';
+  });
+
+  // ── FORM ──
   function clearForm() {
-    ['fName','fPrice','fCategory','fSizes','fDesc','fImage'].forEach(id => {
+    ['fName','fPrice','fCategory','fSizes','fDesc','fImageUrl','fOldPrice'].forEach(id => {
       document.getElementById(id).value = '';
     });
     document.getElementById('fFeatured').checked = false;
-    document.getElementById('imgPreview').innerHTML = 'Vista previa';
+    document.getElementById('fOnSale').checked = false;
+    document.getElementById('saleFields').style.display = 'none';
+    currentImages = [];
+    renderImageThumbs();
     editingId = null;
     document.getElementById('formTitle').textContent = 'Nuevo producto';
     document.getElementById('saveBtn').textContent = 'Guardar producto';
@@ -455,6 +632,15 @@
       return;
     }
 
+    const isOnSale  = document.getElementById('fOnSale').checked;
+    const oldPriceVal = parseFloat(document.getElementById('fOldPrice').value);
+    if (isOnSale && (isNaN(oldPriceVal) || oldPriceVal <= 0)) {
+      showToast('Ingresá el precio anterior para liquidación');
+      return;
+    }
+
+    const images = currentImages.map(i => i.src);
+
     const product = {
       id:       editingId || genId(),
       name,
@@ -462,8 +648,11 @@
       category: document.getElementById('fCategory').value.trim(),
       sizes:    document.getElementById('fSizes').value.trim(),
       desc:     document.getElementById('fDesc').value.trim(),
-      image:    document.getElementById('fImage').value.trim(),
+      image:    images[0] || '',
+      images,
       featured: isFeatured,
+      onSale:   isOnSale,
+      oldPrice: isOnSale ? oldPriceVal : null,
     };
 
     if (editingId) {
@@ -490,12 +679,27 @@
     document.getElementById('fCategory').value = p.category || '';
     document.getElementById('fSizes').value    = p.sizes    || '';
     document.getElementById('fDesc').value     = p.desc     || '';
-    document.getElementById('fImage').value    = p.image    || '';
+    document.getElementById('fImageUrl').value = '';
     document.getElementById('fFeatured').checked = p.featured || false;
+
+    // Liquidación
+    document.getElementById('fOnSale').checked = p.onSale || false;
+    document.getElementById('saleFields').style.display = p.onSale ? 'block' : 'none';
+    document.getElementById('fOldPrice').value = p.oldPrice || '';
+
+    // Imágenes: soporte para formato nuevo (images[]) y viejo (image string)
+    if (p.images && p.images.length) {
+      currentImages = p.images.map(src => ({ src }));
+    } else if (p.image) {
+      currentImages = [{ src: p.image }];
+    } else {
+      currentImages = [];
+    }
+    renderImageThumbs();
+
     document.getElementById('formTitle').textContent = 'Editar producto';
     document.getElementById('saveBtn').textContent   = 'Actualizar';
     document.getElementById('cancelBtn').style.display = 'inline-block';
-    updatePreview();
     document.querySelector('.panel').scrollIntoView({ behavior: 'smooth' });
   }
 
@@ -551,23 +755,29 @@
           </tr>
         </thead>
         <tbody>
-          ${filtered.map(p => `
+          ${filtered.map(p => {
+            const imgSrc = (p.images && p.images.length) ? p.images[0] : (p.image || '');
+            const priceCell = p.onSale && p.oldPrice
+              ? `<span style="font-size:.75rem;color:var(--muted);text-decoration:line-through">$${Number(p.oldPrice).toLocaleString('es-AR')}</span><br/><strong>$${Number(p.price).toLocaleString('es-AR')}</strong><span class="sale-pill">SALE</span>`
+              : `<strong>$${Number(p.price).toLocaleString('es-AR')}</strong>`;
+            return `
             <tr>
               <td>
                 <div class="prod-thumb">
-                  ${p.image ? `<img src="${p.image}" alt="${p.name}"/>` : '🌸'}
+                  ${imgSrc ? `<img src="${imgSrc}" alt="${p.name}"/>` : '🌸'}
                 </div>
               </td>
               <td><strong>${p.name}</strong>${p.desc ? `<br/><span style="color:var(--muted);font-size:.78rem">${p.desc.slice(0,50)}${p.desc.length>50?'…':''}</span>` : ''}</td>
               <td>${p.category ? `<span class="cat-pill">${p.category}</span>` : '—'}</td>
               <td style="font-size:.8rem;color:var(--muted)">${p.sizes || '—'}</td>
-              <td><strong>$${Number(p.price).toLocaleString('es-AR')}</strong></td>
+              <td>${priceCell}</td>
               <td style="text-align:center">${p.featured ? '⭐' : ''}</td>
               <td style="white-space:nowrap">
                 <button class="action-btn edit-btn"   data-id="${p.id}">Editar</button>
                 <button class="action-btn delete-btn" data-id="${p.id}">Borrar</button>
               </td>
-            </tr>`).join('')}
+            </tr>`;
+          }).join('')}
         </tbody>
       </table>`;
 
